@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Separação Inteligente de Lotes</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* =========================
+   ROOT
+========================= */
+
+:root{
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --success:#16a34a;
+    --danger:#ef4444;
+
+    --bg:#eef4ff;
+    --card:rgba(255,255,255,0.88);
+
+    --text:#0f172a;
+    --sub:#64748b;
+
+    --border:#dbeafe;
+
+    --shadow:
+    0 10px 30px rgba(15,23,42,0.08);
+
+    --radius:28px;
+}
+
+/* =========================
+   RESET
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Inter',sans-serif;
+
+    min-height:100vh;
+
+    color:var(--text);
+
+    background:
+    radial-gradient(circle at top right,#dbeafe 0%,transparent 30%),
+    radial-gradient(circle at bottom left,#bfdbfe 0%,transparent 30%),
+    linear-gradient(180deg,#edf4ff,#f8fbff);
+
+    padding:18px;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+
+    width:100%;
+    max-width:580px;
+
+    margin:auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+
+    margin-bottom:26px;
+}
+
+.header-top{
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    margin-bottom:22px;
+}
+
+.logo{
+
+    width:76px;
+    height:76px;
+
+    border-radius:24px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:
+    linear-gradient(135deg,
+    var(--primary),
+    var(--primary-dark));
+
+    color:white;
+
+    font-size:28px;
+    font-weight:800;
+
+    box-shadow:
+    0 16px 30px rgba(37,99,235,0.28);
+}
+
+/* =========================
+   MENU CONFIG
+========================= */
+
+.menu-config{
+
+    position:relative;
+}
+
+.config-btn{
+
+    border:none;
+
+    background:#0f172a;
+
+    color:white;
+
+    padding:14px 18px;
+
+    border-radius:18px;
+
+    cursor:pointer;
+
+    font-size:14px;
+    font-weight:700;
+
+    transition:0.2s;
+
+    box-shadow:
+    0 10px 25px rgba(15,23,42,0.18);
+}
+
+.config-btn:hover{
+
+    transform:translateY(-2px);
+}
+
+.config-menu{
+
+    position:absolute;
+
+    top:65px;
+    right:0;
+
+    width:240px;
+
+    background:white;
+
+    border-radius:22px;
+
+    padding:12px;
+
+    border:1px solid #e2e8f0;
+
+    box-shadow:
+    0 18px 35px rgba(15,23,42,0.12);
+
+    z-index:999;
+}
+
+.config-menu button{
+
+    width:100%;
+
+    border:none;
+
+    background:#f8fafc;
+
+    padding:15px;
+
+    margin-bottom:10px;
+
+    border-radius:16px;
+
+    cursor:pointer;
+
+    text-align:left;
+
+    font-weight:600;
+
+    transition:0.2s;
+}
+
+.config-menu button:hover{
+
+    background:#e2e8f0;
+}
+
+.config-menu button:last-child{
+
+    margin-bottom:0;
+}
+
+/* =========================
+   TITLES
+========================= */
+
+.title{
+
+    font-size:34px;
+    font-weight:800;
+
+    line-height:1.1;
+}
+
+.subtitle{
+
+    margin-top:10px;
+
+    color:var(--sub);
+
+    font-size:15px;
+
+    line-height:1.5;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.card{
+
+    background:var(--card);
+
+    backdrop-filter:blur(14px);
+
+    border-radius:32px;
+
+    padding:24px;
+
+    margin-bottom:22px;
+
+    border:1px solid rgba(255,255,255,0.4);
+
+    box-shadow:var(--shadow);
+}
+
+.card-header{
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    margin-bottom:22px;
+}
+
+.card-title{
+
+    font-size:18px;
+    font-weight:700;
+}
+
+.badge{
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    font-size:11px;
+    font-weight:800;
+
+    letter-spacing:1px;
+}
+
+/* =========================
+   FORM
+========================= */
+
+.input-group{
+
+    margin-bottom:18px;
+}
+
+.label{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-size:13px;
+    font-weight:700;
+
+    color:#334155;
+}
+
+.input{
+
+    width:100%;
+    height:64px;
+
+    border-radius:22px;
+
+    border:1px solid var(--border);
+
+    background:white;
+
+    padding:0 20px;
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:0.2s;
+}
+
+.input:focus{
+
+    border-color:var(--primary);
+
+    box-shadow:
+    0 0 0 5px rgba(37,99,235,0.12);
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn{
+
+    width:100%;
+    height:64px;
+
+    border:none;
+
+    border-radius:22px;
+
+    cursor:pointer;
+
+    font-size:15px;
+    font-weight:800;
+
+    transition:0.2s;
+}
+
+.btn:hover{
+
+    transform:translateY(-2px);
+}
+
+.btn:active{
+
+    transform:scale(0.98);
+}
+
+.btn-primary{
+
+    color:white;
+
+    background:
+    linear-gradient(135deg,
+    var(--primary),
+    var(--primary-dark));
+
+    box-shadow:
+    0 16px 30px rgba(37,99,235,0.25);
+}
+
+/* =========================
+   RESULTADO
+========================= */
+
+.result-card{
+
+    position:relative;
+
+    overflow:hidden;
+
+    background:
+    linear-gradient(135deg,
+    #0f172a,
+    #1e293b);
+
+    border-radius:34px;
+
+    padding:34px;
+
+    margin-bottom:22px;
+
+    color:white;
+
+    box-shadow:
+    0 20px 40px rgba(15,23,42,0.20);
+}
+
+.result-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:-70px;
+    right:-70px;
+
+    width:180px;
+    height:180px;
+
+    border-radius:50%;
+
+    background:
+    rgba(255,255,255,0.06);
+}
+
+.result-label{
+
+    font-size:13px;
+
+    opacity:0.75;
+
+    letter-spacing:2px;
+}
+
+.result{
+
+    margin-top:18px;
+
+    text-align:center;
+
+    font-size:64px;
+    font-weight:800;
+
+    letter-spacing:12px;
+}
+
+/* =========================
+   PESQUISA
+========================= */
+
+.search-grid{
+
+    display:grid;
+
+    gap:14px;
+}
+
+.search-row{
+
+    display:flex;
+
+    gap:10px;
+}
+
+.search-input{
+
+    flex:1;
+}
+
+.search-btn{
+
+    width:110px;
+    height:64px;
+
+    border:none;
+
+    border-radius:20px;
+
+    cursor:pointer;
+
+    background:
+    linear-gradient(135deg,
+    var(--primary),
+    var(--primary-dark));
+
+    color:white;
+
+    font-size:14px;
+    font-weight:800;
+
+    transition:0.2s;
+}
+
+.search-btn:hover{
+
+    transform:translateY(-2px);
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.actions{
+
+    margin-top:18px;
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:14px;
+
+    margin-top:20px;
+}
+
+.stat{
+
+    background:
+    linear-gradient(180deg,#ffffff,#eef4ff);
+
+    border:1px solid #dbeafe;
+
+    border-radius:24px;
+
+    padding:20px;
+}
+
+.stat h3{
+
+    font-size:32px;
+    font-weight:800;
+
+    color:var(--primary);
+}
+
+.stat p{
+
+    margin-top:6px;
+
+    color:var(--sub);
+
+    font-size:13px;
+}
+
+/* =========================
+   TABELA
+========================= */
+
+.table-wrap{
+
+    width:100%;
+
+    overflow:auto;
+
+    max-height:380px;
+
+    margin-top:20px;
+
+    border-radius:24px;
+
+    border:1px solid #e2e8f0;
+
+    background:white;
+
+    -webkit-overflow-scrolling:touch;
+}
+
+table{
+
+    width:100%;
+    min-width:760px;
+
+    border-collapse:collapse;
+}
+
+thead th{
+
+    position:sticky;
+
+    top:0;
+
+    z-index:2;
+
+    background:#0f172a;
+
+    color:white;
+
+    padding:18px;
+
+    text-align:left;
+
+    font-size:13px;
+}
+
+td{
+
+    padding:18px;
+
+    border-bottom:1px solid #eef2f7;
+
+    font-size:13px;
+}
+
+tbody tr:hover{
+
+    background:#f8fbff;
+}
+
+.tag{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    min-width:72px;
+
+    padding:8px 14px;
+
+    border-radius:14px;
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+    font-weight:800;
+
+    letter-spacing:2px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer{
+
+    text-align:center;
+
+    margin:34px 0 14px;
+
+    color:#94a3b8;
+
+    font-size:12px;
+}
+
+/* =========================
+   UTIL
+========================= */
+
+.hidden{
+
+    display:none;
+}
+
+/* =========================
+   RESPONSIVO
+========================= */
+
+@media(max-width:480px){
+
+    .title{
+        font-size:28px;
+    }
+
+    .result{
+        font-size:48px;
+        letter-spacing:8px;
+    }
+
+    .search-btn{
+        width:95px;
+    }
+
+    .config-btn{
+
+        padding:12px 15px;
+
+        font-size:13px;
+    }
+
+    .config-menu{
+
+        width:210px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+
+<header class="header">
+
+<div class="header-top">
+
+<div class="logo">
+SL
+</div>
+
+<div class="menu-config">
+
+<button type="button"
+        class="config-btn"
+        onclick="toggleMenu()">
+
+⚙ Configurações
+
+</button>
+
+<div class="config-menu hidden"
+     id="configMenu">
+
+<button type="button"
+        onclick="togglePlanilha()">
+
+📋 Mostrar / Ocultar Planilha
+
+</button>
+
+<button type="button"
+        onclick="limparRegistros()">
+
+🗑 Limpar Registros
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<h1 class="title">
+Separação Inteligente de Lotes
+</h1>
+
+<p class="subtitle">
+Sistema profissional de rastreamento e separação logística
+</p>
+
+</header>
+
+<!-- FORM -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Novo Registro
+</div>
+
+<div class="badge">
+MOBILE
+</div>
+
+</div>
+
+<div class="input-group">
+
+<label class="label" for="lote">
+Lote
+</label>
+
+<input type="text"
+       id="lote"
+       class="input"
+       placeholder="Digite o lote">
+
+</div>
+
+<div class="input-group">
+
+<label class="label" for="codigo">
+Código de Barras
+</label>
+
+<input type="text"
+       id="codigo"
+       class="input"
+       placeholder="Digite ou escaneie">
+
+</div>
+
+<button type="button"
+        class="btn btn-primary"
+        onclick="salvarRegistro()">
+
+Gerar Resultado
+
+</button>
+
+</section>
+
+<!-- RESULTADO -->
+
+<section class="result-card">
+
+<div class="result-label">
+RESULTADO GERADO
+</div>
+
+<div class="result" id="resultado">
+AAA
+</div>
+
+</section>
+
+<!-- PESQUISA -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Pesquisa Inteligente
+</div>
+
+<div class="badge">
+FILTRO
+</div>
+
+</div>
+
+<div class="search-grid">
+
+<div class="search-row">
+
+<input type="text"
+       id="pesquisaLote"
+       class="input search-input"
+       placeholder="Buscar lote"
+       onkeyup="filtrarTabela()">
+
+<button type="button"
+        class="search-btn"
+        onclick="filtrarTabela()">
+
+Buscar
+
+</button>
+
+</div>
+
+<div class="search-row">
+
+<input type="text"
+       id="pesquisaCodigo"
+       class="input search-input"
+       placeholder="Buscar código de barras"
+       onkeyup="filtrarTabela()">
+
+<button type="button"
+        class="search-btn"
+        onclick="filtrarTabela()">
+
+Buscar
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- PLANILHA -->
+
+<section class="card">
+
+<div class="card-header">
+
+<div class="card-title">
+Planilha de Registros
+</div>
+
+<div class="badge">
+SALVO
+</div>
+
+</div>
+
+<div class="actions">
+
+<button type="button"
+        class="btn btn-primary"
+        id="btnPlanilha">
+
+Ver Planilha
+
+</button>
+
+</div>
+
+<div id="areaPlanilha" class="hidden">
+
+<div class="stats">
+
+<div class="stat">
+
+<h3 id="contador">
+0
+</h3>
+
+<p>
+Registros
+</p>
+
+</div>
+
+<div class="stat">
+
+<h3 id="ultimoResultado">
+AAA
+</h3>
+
+<p>
+Último Resultado
+</p>
+
+</div>
+
+</div>
+
+<div class="table-wrap">
+
+<table id="tabela">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Data</th>
+<th>Lote</th>
+<th>Código</th>
+<th>Resultado</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<div class="footer">
+Sistema profissional de controle logístico
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   CONTADOR
+========================= */
+
+let contador = 0;
+
+/* =========================
+   GERAR RESULTADO
+========================= */
+
+function gerarResultado(texto){
+
+    let soma = 0;
+
+    for(let i = 0; i < texto.length; i++){
+
+        soma += texto.charCodeAt(i);
+    }
+
+    const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    let resultado = "";
+
+    for(let i = 0; i < 3; i++){
+
+        resultado += letras[(soma + i * 7) % 26];
+    }
+
+    return resultado;
+}
+
+/* =========================
+   CONTADOR
+========================= */
+
+function atualizarContador(){
+
+    document.getElementById("contador").innerText = contador;
+}
+
+/* =========================
+   ADICIONAR LINHA
+========================= */
+
+function adicionarLinha(registro){
+
+    const tabela = document.querySelector("#tabela tbody");
+
+    const linha = tabela.insertRow();
+
+    linha.insertCell(0).innerText = registro.id;
+    linha.insertCell(1).innerText = registro.data;
+    linha.insertCell(2).innerText = registro.lote;
+    linha.insertCell(3).innerText = registro.codigo;
+
+    linha.insertCell(4).innerHTML =
+    `<span class="tag">${registro.resultado}</span>`;
+}
+
+/* =========================
+   SALVAR
+========================= */
+
+function salvarRegistro(){
+
+    const lote =
+    document.getElementById("lote").value.trim();
+
+    const codigo =
+    document.getElementById("codigo").value.trim();
+
+    if(!lote || !codigo){
+
+        alert("Preencha todos os campos.");
+        return;
+    }
+
+    const resultado =
+    gerarResultado(lote + codigo);
+
+    document.getElementById("resultado").innerText = resultado;
+
+    document.getElementById("ultimoResultado").innerText = resultado;
+
+    contador++;
+
+    const registro = {
+
+        id:contador,
+
+        data:new Date().toLocaleString("pt-BR"),
+
+        lote:lote,
+
+        codigo:codigo,
+
+        resultado:resultado
+    };
+
+    adicionarLinha(registro);
+
+    salvarLocalStorage(registro);
+
+    atualizarContador();
+
+    document.getElementById("lote").value = "";
+    document.getElementById("codigo").value = "";
+
+    document.getElementById("codigo").focus();
+}
+
+/* =========================
+   LOCAL STORAGE
+========================= */
+
+function salvarLocalStorage(registro){
+
+    const registros =
+    JSON.parse(localStorage.getItem("registros")) || [];
+
+    registros.push(registro);
+
+    localStorage.setItem(
+        "registros",
+        JSON.stringify(registros)
+    );
+}
+
+/* =========================
+   CARREGAR
+========================= */
+
+function carregarRegistros(){
+
+    const registros =
+    JSON.parse(localStorage.getItem("registros")) || [];
+
+    registros.forEach(function(registro){
+
+        adicionarLinha(registro);
+
+        contador = registro.id;
+
+        document.getElementById("ultimoResultado").innerText =
+        registro.resultado;
+    });
+
+    atualizarContador();
+}
+
+/* =========================
+   LIMPAR
+========================= */
+
+function limparRegistros(){
+
+    const confirmar =
+    confirm("Deseja apagar todos os registros?");
+
+    if(confirmar){
+
+        localStorage.removeItem("registros");
+
+        document.querySelector("#tabela tbody").innerHTML = "";
+
+        contador = 0;
+
+        document.getElementById("contador").innerText = "0";
+        document.getElementById("resultado").innerText = "AAA";
+        document.getElementById("ultimoResultado").innerText = "AAA";
+    }
+}
+
+/* =========================
+   FILTRO
+========================= */
+
+function filtrarTabela(){
+
+    const lote =
+    document.getElementById("pesquisaLote")
+    .value.toUpperCase();
+
+    const codigo =
+    document.getElementById("pesquisaCodigo")
+    .value.toUpperCase();
+
+    const linhas =
+    document.querySelectorAll("#tabela tbody tr");
+
+    linhas.forEach(function(linha){
+
+        const loteTabela =
+        linha.cells[2].innerText.toUpperCase();
+
+        const codigoTabela =
+        linha.cells[3].innerText.toUpperCase();
+
+        const mostrar =
+        loteTabela.includes(lote) &&
+        codigoTabela.includes(codigo);
+
+        linha.style.display =
+        mostrar ? "" : "none";
+    });
+}
+
+/* =========================
+   TOGGLE PLANILHA
+========================= */
+
+function togglePlanilha(){
+
+    const area =
+    document.getElementById("areaPlanilha");
+
+    const botao =
+    document.getElementById("btnPlanilha");
+
+    area.classList.toggle("hidden");
+
+    botao.innerText =
+    area.classList.contains("hidden")
+    ? "Ver Planilha"
+    : "Ocultar Planilha";
+}
+
+/* =========================
+   MENU
+========================= */
+
+function toggleMenu(){
+
+    document.getElementById("configMenu")
+    .classList.toggle("hidden");
+}
+
+/* =========================
+   FECHAR MENU
+========================= */
+
+document.addEventListener("click", function(event){
+
+    const menu =
+    document.getElementById("configMenu");
+
+    const botao =
+    document.querySelector(".config-btn");
+
+    if(
+        menu &&
+        botao &&
+        !menu.contains(event.target) &&
+        !botao.contains(event.target)
+    ){
+
+        menu.classList.add("hidden");
+    }
+});
+
+/* =========================
+   BOTÃO PLANILHA
+========================= */
+
+document.getElementById("btnPlanilha")
+.addEventListener("click", togglePlanilha);
+
+/* =========================
+   INICIAR
+========================= */
+
+window.onload = function(){
+
+    carregarRegistros();
+};
+
+</script>
+
+</body>
+</html>
